@@ -7,6 +7,7 @@ package org.alvearie.keycloak.config;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.inOrder;
 import static org.mockito.Mockito.mock;
@@ -16,6 +17,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.List;
 import java.util.Collections;
+import java.util.Map;
 
 import jakarta.json.Json;
 import jakarta.json.JsonObject;
@@ -27,6 +29,7 @@ import org.keycloak.admin.client.resource.RoleScopeResource;
 import org.keycloak.admin.client.resource.RolesResource;
 import org.keycloak.representations.idm.ClientRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
+import org.keycloak.representations.userprofile.config.UPConfig;
 import org.junit.jupiter.api.Test;
 import org.mockito.InOrder;
 import org.alvearie.keycloak.config.util.PropertyGroup;
@@ -132,5 +135,32 @@ public class KeycloakConfiguratorTest {
 				clients, mock(RolesResource.class), new PropertyGroup(clientsJson));
 
 		verify(clientResource, never()).update(client);
+	}
+
+	@Test
+	public void testUnmanagedAttributePolicyDefaultsToEnabled() {
+		assertEquals(UPConfig.UnmanagedAttributePolicy.ENABLED, KeycloakConfigurator.parseUnmanagedAttributePolicy(null));
+	}
+
+	@Test
+	public void testUnmanagedAttributePolicyIsParsed() {
+		assertEquals(UPConfig.UnmanagedAttributePolicy.ADMIN_EDIT, KeycloakConfigurator.parseUnmanagedAttributePolicy("ADMIN_EDIT"));
+		assertEquals(UPConfig.UnmanagedAttributePolicy.ADMIN_VIEW, KeycloakConfigurator.parseUnmanagedAttributePolicy("ADMIN_VIEW"));
+		assertEquals(UPConfig.UnmanagedAttributePolicy.ENABLED, KeycloakConfigurator.parseUnmanagedAttributePolicy("ENABLED"));
+		assertNull(KeycloakConfigurator.parseUnmanagedAttributePolicy("DISABLED"));
+	}
+
+	@Test
+	public void testSmtpServerValuesAreCopiedAsStrings() throws Exception {
+		JsonObject smtpJson = Json.createObjectBuilder()
+				.add("host", "mailpit")
+				.add("port", "1025")
+				.add("auth", false)
+				.add("replyTo", "")
+				.build();
+
+		Map<String, String> smtpServer = KeycloakConfigurator.toSmtpServerMap(new PropertyGroup(smtpJson));
+
+		assertEquals(Map.of("host", "mailpit", "port", "1025", "auth", "false", "replyTo", ""), smtpServer);
 	}
 }

@@ -190,14 +190,17 @@ public class KeycloakConfigurator {
 			);
 		}
 
-		// Enable unmanaged attributes
+		// Set the unmanaged attributes policy (ENABLED unless configured otherwise)
 		RealmResource realmResource = adminClient.realm(realmName);
 		UserProfileResource userProfile = realmResource.users().userProfile();
 		UPConfig upConfig = userProfile.getConfiguration();
 		if (upConfig == null) {
 			upConfig = new UPConfig();
 		}
-		upConfig.setUnmanagedAttributePolicy(UPConfig.UnmanagedAttributePolicy.ENABLED);
+		PropertyGroup userProfilePg = realmPg.getPropertyGroup(KeycloakConfig.PROP_USER_PROFILE);
+		String unmanagedAttributePolicy = userProfilePg != null
+				? userProfilePg.getStringProperty(KeycloakConfig.PROP_USER_PROFILE_UNMANAGED_ATTRIBUTE_POLICY) : null;
+		upConfig.setUnmanagedAttributePolicy(parseUnmanagedAttributePolicy(unmanagedAttributePolicy));
 		userProfile.update(upConfig);
 
 		// Initialize users
@@ -250,6 +253,14 @@ public class KeycloakConfigurator {
 		if (loginTheme != null) {
 			realm.setLoginTheme(loginTheme);
 		}
+		String emailTheme = realmPg.getStringProperty(KeycloakConfig.PROP_REALM_EMAIL_THEME);
+		if (emailTheme != null) {
+			realm.setEmailTheme(emailTheme);
+		}
+		String displayName = realmPg.getStringProperty(KeycloakConfig.PROP_REALM_DISPLAY_NAME);
+		if (displayName != null) {
+			realm.setDisplayName(displayName);
+		}
 		Boolean rememberMe = realmPg.getBooleanProperty(KeycloakConfig.PROP_REALM_REMEMBER_ME);
 		if (rememberMe != null) {
 			realm.setRememberMe(rememberMe);
@@ -259,8 +270,42 @@ public class KeycloakConfigurator {
 			realm.setResetPasswordAllowed(resetPasswordAllowed);
 		}
 
+		PropertyGroup smtpServerPg = realmPg.getPropertyGroup(KeycloakConfig.PROP_REALM_SMTP_SERVER);
+		if (smtpServerPg != null) {
+			realm.setSmtpServer(toSmtpServerMap(smtpServerPg));
+		}
+
 		realm.setEnabled(realmPg.getBooleanProperty(KeycloakConfig.PROP_REALM_ENABLED));
 		realms.realm(realmName).update(realm);
+	}
+
+	/**
+	 * Converts the configured unmanaged attribute policy name to the Keycloak policy.
+	 * @param policy ENABLED, ADMIN_EDIT, ADMIN_VIEW or DISABLED (null); ENABLED when not configured
+	 * @return the policy, null meaning disabled
+	 */
+	static UPConfig.UnmanagedAttributePolicy parseUnmanagedAttributePolicy(String policy) {
+		if (policy == null) {
+			return UPConfig.UnmanagedAttributePolicy.ENABLED;
+		}
+		if ("DISABLED".equals(policy)) {
+			return null;
+		}
+		return UPConfig.UnmanagedAttributePolicy.valueOf(policy);
+	}
+
+	/**
+	 * Converts the smtpServer property group to the string map of the realm representation.
+	 * @param smtpServerPg the smtpServer property group
+	 * @return the SMTP settings with all values as strings
+	 * @throws Exception an Exception
+	 */
+	static Map<String, String> toSmtpServerMap(PropertyGroup smtpServerPg) throws Exception {
+		Map<String, String> smtpServer = new HashMap<>();
+		for (PropertyEntry entry: smtpServerPg.getProperties()) {
+			smtpServer.put(entry.getName(), String.valueOf(entry.getValue()));
+		}
+		return smtpServer;
 	}
 
 	/**

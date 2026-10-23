@@ -41,8 +41,13 @@ public class KeycloakConfig {
     public static final String PROP_REALM_ACCESS_TOKEN_LIFESPAN = "accessTokenLifespan";
     public static final String PROP_REALM_SSO_SESSION_IDLE_TIMEOUT = "ssoSessionIdleTimeout";
     public static final String PROP_REALM_LOGIN_THEME = "loginTheme";
+    public static final String PROP_REALM_EMAIL_THEME = "emailTheme";
+    public static final String PROP_REALM_DISPLAY_NAME = "displayName";
     public static final String PROP_REALM_REMEMBER_ME = "rememberMe";
     public static final String PROP_REALM_RESET_PASSWORD_ALLOWED = "resetPasswordAllowed";
+    public static final String PROP_REALM_SMTP_SERVER = "smtpServer";
+    public static final String PROP_USER_PROFILE = "userProfile";
+    public static final String PROP_USER_PROFILE_UNMANAGED_ATTRIBUTE_POLICY = "unmanagedAttributePolicy";
     public static final String PROP_CLIENT_SCOPES = "clientScopes";
     public static final String PROP_CLIENT_SCOPE_DESCRIPTION = "description";
     public static final String PROP_CLIENT_SCOPE_PROTOCOL = "protocol";
@@ -232,7 +237,7 @@ public class KeycloakConfig {
         if (config == null) {
             try (InputStream is = resolveFile(fileName)) {
                 String templatedJson = IOUtils.toString(is, StandardCharsets.UTF_8);
-                String resolvedJson = StringSubstitutor.replace(templatedJson, EnvironmentVariables.get());
+                String resolvedJson = resolveVariables(templatedJson, EnvironmentVariables.get());
                 try (JsonReader reader = JSON_READER_FACTORY.createReader(new StringReader(resolvedJson))) {
                     JsonObject jsonObj = reader.readObject();
                     reader.close();
@@ -243,6 +248,31 @@ public class KeycloakConfig {
             }
         }
         return config;
+    }
+
+    /**
+     * Replaces ${VAR} references in the raw JSON text with the values from the given map. The values are JSON-escaped
+     * so that quotes, backslashes or control characters in a value (e.g. a password) cannot break the JSON. Variables
+     * that are not found are left as they are.
+     *
+     * @param templatedJson
+     *            the raw JSON text
+     * @param variables
+     *            the variable values
+     * @return the JSON text with the variables substituted
+     */
+    public static String resolveVariables(String templatedJson, Map<String,String> variables) {
+        StringSubstitutor substitutor = new StringSubstitutor(key -> {
+            String value = variables.get(key);
+            return value != null ? escapeJson(value) : null;
+        });
+        return substitutor.replace(templatedJson);
+    }
+
+    private static String escapeJson(String value) {
+        // JsonString.toString() returns the quoted and escaped form, so strip the surrounding quotes
+        String quoted = Json.createValue(value).toString();
+        return quoted.substring(1, quoted.length() - 1);
     }
 
     /**
