@@ -22,12 +22,15 @@ import java.util.Map;
 import jakarta.json.Json;
 import jakarta.json.JsonObject;
 import org.keycloak.admin.client.resource.ClientResource;
+import org.keycloak.admin.client.resource.ClientScopesResource;
 import org.keycloak.admin.client.resource.ClientsResource;
 import org.keycloak.admin.client.resource.RoleMappingResource;
 import org.keycloak.admin.client.resource.RoleResource;
 import org.keycloak.admin.client.resource.RoleScopeResource;
 import org.keycloak.admin.client.resource.RolesResource;
 import org.keycloak.representations.idm.ClientRepresentation;
+import org.keycloak.representations.idm.ClientScopeRepresentation;
+import org.keycloak.representations.idm.RealmRepresentation;
 import org.keycloak.representations.idm.RoleRepresentation;
 import org.keycloak.representations.userprofile.config.UPConfig;
 import org.junit.jupiter.api.Test;
@@ -162,5 +165,85 @@ public class KeycloakConfiguratorTest {
 		Map<String, String> smtpServer = KeycloakConfigurator.toSmtpServerMap(new PropertyGroup(smtpJson));
 
 		assertEquals(Map.of("host", "mailpit", "port", "1025", "auth", "false", "replyTo", ""), smtpServer);
+	}
+
+	@Test
+	public void testTokenAndSessionSettingsAreApplied() throws Exception {
+		JsonObject realmJson = Json.createObjectBuilder()
+				.add("accessTokenLifespan", 300)
+				.add("ssoSessionIdleTimeout", 1800)
+				.add("ssoSessionMaxLifespan", 36000)
+				.add("offlineSessionIdleTimeout", 2592000)
+				.add("offlineSessionMaxLifespanEnabled", true)
+				.add("offlineSessionMaxLifespan", 7776000)
+				.add("revokeRefreshToken", true)
+				.add("refreshTokenMaxReuse", 0)
+				.build();
+		RealmRepresentation realm = new RealmRepresentation();
+
+		KeycloakConfigurator.applyTokenAndSessionSettings(realm, new PropertyGroup(realmJson));
+
+		assertEquals(300, realm.getAccessTokenLifespan());
+		assertEquals(1800, realm.getSsoSessionIdleTimeout());
+		assertEquals(36000, realm.getSsoSessionMaxLifespan());
+		assertEquals(2592000, realm.getOfflineSessionIdleTimeout());
+		assertTrue(realm.getOfflineSessionMaxLifespanEnabled());
+		assertEquals(7776000, realm.getOfflineSessionMaxLifespan());
+		assertTrue(realm.getRevokeRefreshToken());
+		assertEquals(0, realm.getRefreshTokenMaxReuse());
+	}
+
+	@Test
+	public void testUnsetTokenAndSessionSettingsKeepServerValues() throws Exception {
+		RealmRepresentation realm = new RealmRepresentation();
+		realm.setSsoSessionMaxLifespan(36000);
+		realm.setOfflineSessionIdleTimeout(2592000);
+		realm.setRevokeRefreshToken(false);
+
+		KeycloakConfigurator.applyTokenAndSessionSettings(realm, new PropertyGroup(Json.createObjectBuilder().build()));
+
+		assertEquals(36000, realm.getSsoSessionMaxLifespan());
+		assertEquals(2592000, realm.getOfflineSessionIdleTimeout());
+		assertFalse(realm.getRevokeRefreshToken());
+		assertNull(realm.getAccessTokenLifespan());
+		assertNull(realm.getOfflineSessionMaxLifespanEnabled());
+		assertNull(realm.getRefreshTokenMaxReuse());
+	}
+
+	@Test
+	public void testOptionalClientScopeNoLongerConfiguredIsRemovedAsOptional() throws Exception {
+		ClientsResource clients = mock(ClientsResource.class);
+		ClientResource clientResource = mock(ClientResource.class);
+		ClientScopesResource clientScopes = mock(ClientScopesResource.class);
+
+		ClientRepresentation client = new ClientRepresentation();
+		client.setId("client-id");
+		client.setClientId("esc-admin");
+		ClientScopeRepresentation escApi = clientScope("scope-esc-api", "esc_api");
+		ClientScopeRepresentation offlineAccess = clientScope("scope-offline", "offline_access");
+
+		when(clients.findAll()).thenReturn(List.of(client));
+		when(clients.get("client-id")).thenReturn(clientResource);
+		when(clientScopes.findAll()).thenReturn(List.of(escApi, offlineAccess));
+		when(clientResource.getOptionalClientScopes()).thenReturn(List.of(escApi, offlineAccess));
+
+		JsonObject clientJson = Json.createObjectBuilder()
+				.add("publicClient", true)
+				.add("optionalClientScopes", Json.createArrayBuilder().add("esc_api"))
+				.build();
+
+		new KeycloakConfigurator(null).initializeClient(clients, clientScopes, "esc-admin", new PropertyGroup(clientJson));
+
+		verify(clientResource).removeOptionalClientScope("scope-offline");
+		verify(clientResource, never()).removeOptionalClientScope("scope-esc-api");
+		verify(clientResource, never()).removeDefaultClientScope("scope-offline");
+		verify(clientResource, never()).addOptionalClientScope("scope-esc-api");
+	}
+
+	private static ClientScopeRepresentation clientScope(String id, String name) {
+		ClientScopeRepresentation clientScope = new ClientScopeRepresentation();
+		clientScope.setId(id);
+		clientScope.setName(name);
+		return clientScope;
 	}
 }

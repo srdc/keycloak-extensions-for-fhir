@@ -240,14 +240,7 @@ public class KeycloakConfigurator {
 		if (browserFlow != null) {
 			realm.setBrowserFlow(browserFlow);
 		}
-		Integer accessTokenLifespan = realmPg.getIntProperty(KeycloakConfig.PROP_REALM_ACCESS_TOKEN_LIFESPAN);
-		if (accessTokenLifespan != null) {
-			realm.setAccessTokenLifespan(accessTokenLifespan);
-		}
-		Integer ssoSessionIdleTimeout = realmPg.getIntProperty(KeycloakConfig.PROP_REALM_SSO_SESSION_IDLE_TIMEOUT);
-		if (ssoSessionIdleTimeout != null) {
-			realm.setSsoSessionIdleTimeout(ssoSessionIdleTimeout);
-		}
+		applyTokenAndSessionSettings(realm, realmPg);
 
 		String loginTheme = realmPg.getStringProperty(KeycloakConfig.PROP_REALM_LOGIN_THEME);
 		if (loginTheme != null) {
@@ -277,6 +270,48 @@ public class KeycloakConfigurator {
 
 		realm.setEnabled(realmPg.getBooleanProperty(KeycloakConfig.PROP_REALM_ENABLED));
 		realms.realm(realmName).update(realm);
+	}
+
+	/**
+	 * Copies the token and session lifetime settings onto the realm. Each setting is applied only when configured,
+	 * so realms that leave one out keep the value already on the server.
+	 * @param realm the realm representation to update
+	 * @param realmPg the realm property group
+	 * @throws Exception an Exception
+	 */
+	static void applyTokenAndSessionSettings(RealmRepresentation realm, PropertyGroup realmPg) throws Exception {
+		Integer accessTokenLifespan = realmPg.getIntProperty(KeycloakConfig.PROP_REALM_ACCESS_TOKEN_LIFESPAN);
+		if (accessTokenLifespan != null) {
+			realm.setAccessTokenLifespan(accessTokenLifespan);
+		}
+		Integer ssoSessionIdleTimeout = realmPg.getIntProperty(KeycloakConfig.PROP_REALM_SSO_SESSION_IDLE_TIMEOUT);
+		if (ssoSessionIdleTimeout != null) {
+			realm.setSsoSessionIdleTimeout(ssoSessionIdleTimeout);
+		}
+		Integer ssoSessionMaxLifespan = realmPg.getIntProperty(KeycloakConfig.PROP_REALM_SSO_SESSION_MAX_LIFESPAN);
+		if (ssoSessionMaxLifespan != null) {
+			realm.setSsoSessionMaxLifespan(ssoSessionMaxLifespan);
+		}
+		Integer offlineSessionIdleTimeout = realmPg.getIntProperty(KeycloakConfig.PROP_REALM_OFFLINE_SESSION_IDLE_TIMEOUT);
+		if (offlineSessionIdleTimeout != null) {
+			realm.setOfflineSessionIdleTimeout(offlineSessionIdleTimeout);
+		}
+		Boolean offlineSessionMaxLifespanEnabled = realmPg.getBooleanProperty(KeycloakConfig.PROP_REALM_OFFLINE_SESSION_MAX_LIFESPAN_ENABLED);
+		if (offlineSessionMaxLifespanEnabled != null) {
+			realm.setOfflineSessionMaxLifespanEnabled(offlineSessionMaxLifespanEnabled);
+		}
+		Integer offlineSessionMaxLifespan = realmPg.getIntProperty(KeycloakConfig.PROP_REALM_OFFLINE_SESSION_MAX_LIFESPAN);
+		if (offlineSessionMaxLifespan != null) {
+			realm.setOfflineSessionMaxLifespan(offlineSessionMaxLifespan);
+		}
+		Boolean revokeRefreshToken = realmPg.getBooleanProperty(KeycloakConfig.PROP_REALM_REVOKE_REFRESH_TOKEN);
+		if (revokeRefreshToken != null) {
+			realm.setRevokeRefreshToken(revokeRefreshToken);
+		}
+		Integer refreshTokenMaxReuse = realmPg.getIntProperty(KeycloakConfig.PROP_REALM_REFRESH_TOKEN_MAX_REUSE);
+		if (refreshTokenMaxReuse != null) {
+			realm.setRefreshTokenMaxReuse(refreshTokenMaxReuse);
+		}
 	}
 
 	/**
@@ -668,7 +703,7 @@ public class KeycloakConfigurator {
 				List<ClientScopeRepresentation> existingOptionalClientScopes = cr.getOptionalClientScopes();
 				for (ClientScopeRepresentation existingOptionalClientScope : existingOptionalClientScopes) {
 					if (!optionalClientScopeIds.contains(existingOptionalClientScope.getId())) {
-						cr.removeDefaultClientScope(existingOptionalClientScope.getId());
+						cr.removeOptionalClientScope(existingOptionalClientScope.getId());
 					}
 					else {
 						optionalClientScopeIds.remove(existingOptionalClientScope.getId());

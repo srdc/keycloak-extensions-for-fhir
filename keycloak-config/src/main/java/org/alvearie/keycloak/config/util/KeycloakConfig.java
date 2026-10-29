@@ -40,6 +40,12 @@ public class KeycloakConfig {
     public static final String PROP_REALM_ENABLED = "enabled";
     public static final String PROP_REALM_ACCESS_TOKEN_LIFESPAN = "accessTokenLifespan";
     public static final String PROP_REALM_SSO_SESSION_IDLE_TIMEOUT = "ssoSessionIdleTimeout";
+    public static final String PROP_REALM_SSO_SESSION_MAX_LIFESPAN = "ssoSessionMaxLifespan";
+    public static final String PROP_REALM_OFFLINE_SESSION_IDLE_TIMEOUT = "offlineSessionIdleTimeout";
+    public static final String PROP_REALM_OFFLINE_SESSION_MAX_LIFESPAN_ENABLED = "offlineSessionMaxLifespanEnabled";
+    public static final String PROP_REALM_OFFLINE_SESSION_MAX_LIFESPAN = "offlineSessionMaxLifespan";
+    public static final String PROP_REALM_REVOKE_REFRESH_TOKEN = "revokeRefreshToken";
+    public static final String PROP_REALM_REFRESH_TOKEN_MAX_REUSE = "refreshTokenMaxReuse";
     public static final String PROP_REALM_LOGIN_THEME = "loginTheme";
     public static final String PROP_REALM_EMAIL_THEME = "emailTheme";
     public static final String PROP_REALM_DISPLAY_NAME = "displayName";
