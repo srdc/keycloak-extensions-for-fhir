@@ -46,6 +46,12 @@ public class KeycloakConfig {
     public static final String PROP_REALM_OFFLINE_SESSION_MAX_LIFESPAN = "offlineSessionMaxLifespan";
     public static final String PROP_REALM_REVOKE_REFRESH_TOKEN = "revokeRefreshToken";
     public static final String PROP_REALM_REFRESH_TOKEN_MAX_REUSE = "refreshTokenMaxReuse";
+    public static final String PROP_REALM_BRUTE_FORCE_PROTECTED = "bruteForceProtected";
+    public static final String PROP_REALM_PERMANENT_LOCKOUT = "permanentLockout";
+    public static final String PROP_REALM_FAILURE_FACTOR = "failureFactor";
+    public static final String PROP_REALM_WAIT_INCREMENT_SECONDS = "waitIncrementSeconds";
+    public static final String PROP_REALM_MAX_FAILURE_WAIT_SECONDS = "maxFailureWaitSeconds";
+    public static final String PROP_REALM_MAX_DELTA_TIME_SECONDS = "maxDeltaTimeSeconds";
     public static final String PROP_REALM_LOGIN_THEME = "loginTheme";
     public static final String PROP_REALM_EMAIL_THEME = "emailTheme";
     public static final String PROP_REALM_DISPLAY_NAME = "displayName";

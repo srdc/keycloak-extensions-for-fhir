@@ -241,6 +241,7 @@ public class KeycloakConfigurator {
 			realm.setBrowserFlow(browserFlow);
 		}
 		applyTokenAndSessionSettings(realm, realmPg);
+		applyBruteForceSettings(realm, realmPg);
 
 		String loginTheme = realmPg.getStringProperty(KeycloakConfig.PROP_REALM_LOGIN_THEME);
 		if (loginTheme != null) {
@@ -311,6 +312,41 @@ public class KeycloakConfigurator {
 		Integer refreshTokenMaxReuse = realmPg.getIntProperty(KeycloakConfig.PROP_REALM_REFRESH_TOKEN_MAX_REUSE);
 		if (refreshTokenMaxReuse != null) {
 			realm.setRefreshTokenMaxReuse(refreshTokenMaxReuse);
+		}
+	}
+
+	/**
+	 * Copies the brute-force detection settings onto the realm: whether failed logins lock the account, after how
+	 * many failures, for how long, and whether the lockout is permanent. Each setting is applied only when
+	 * configured, so realms that leave one out keep the value already on the server.
+	 * @param realm the realm representation to update
+	 * @param realmPg the realm property group
+	 * @throws Exception an Exception
+	 */
+	static void applyBruteForceSettings(RealmRepresentation realm, PropertyGroup realmPg) throws Exception {
+		Boolean bruteForceProtected = realmPg.getBooleanProperty(KeycloakConfig.PROP_REALM_BRUTE_FORCE_PROTECTED);
+		if (bruteForceProtected != null) {
+			realm.setBruteForceProtected(bruteForceProtected);
+		}
+		Boolean permanentLockout = realmPg.getBooleanProperty(KeycloakConfig.PROP_REALM_PERMANENT_LOCKOUT);
+		if (permanentLockout != null) {
+			realm.setPermanentLockout(permanentLockout);
+		}
+		Integer failureFactor = realmPg.getIntProperty(KeycloakConfig.PROP_REALM_FAILURE_FACTOR);
+		if (failureFactor != null) {
+			realm.setFailureFactor(failureFactor);
+		}
+		Integer waitIncrementSeconds = realmPg.getIntProperty(KeycloakConfig.PROP_REALM_WAIT_INCREMENT_SECONDS);
+		if (waitIncrementSeconds != null) {
+			realm.setWaitIncrementSeconds(waitIncrementSeconds);
+		}
+		Integer maxFailureWaitSeconds = realmPg.getIntProperty(KeycloakConfig.PROP_REALM_MAX_FAILURE_WAIT_SECONDS);
+		if (maxFailureWaitSeconds != null) {
+			realm.setMaxFailureWaitSeconds(maxFailureWaitSeconds);
+		}
+		Integer maxDeltaTimeSeconds = realmPg.getIntProperty(KeycloakConfig.PROP_REALM_MAX_DELTA_TIME_SECONDS);
+		if (maxDeltaTimeSeconds != null) {
+			realm.setMaxDeltaTimeSeconds(maxDeltaTimeSeconds);
 		}
 	}
 

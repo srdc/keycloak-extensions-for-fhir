@@ -211,6 +211,44 @@ public class KeycloakConfiguratorTest {
 	}
 
 	@Test
+	public void testBruteForceSettingsAreApplied() throws Exception {
+		JsonObject realmJson = Json.createObjectBuilder()
+				.add("bruteForceProtected", true)
+				.add("permanentLockout", false)
+				.add("failureFactor", 5)
+				.add("waitIncrementSeconds", 60)
+				.add("maxFailureWaitSeconds", 900)
+				.add("maxDeltaTimeSeconds", 43200)
+				.build();
+		RealmRepresentation realm = new RealmRepresentation();
+
+		KeycloakConfigurator.applyBruteForceSettings(realm, new PropertyGroup(realmJson));
+
+		assertTrue(realm.isBruteForceProtected());
+		assertFalse(realm.isPermanentLockout());
+		assertEquals(5, realm.getFailureFactor());
+		assertEquals(60, realm.getWaitIncrementSeconds());
+		assertEquals(900, realm.getMaxFailureWaitSeconds());
+		assertEquals(43200, realm.getMaxDeltaTimeSeconds());
+	}
+
+	@Test
+	public void testUnsetBruteForceSettingsKeepServerValues() throws Exception {
+		RealmRepresentation realm = new RealmRepresentation();
+		realm.setBruteForceProtected(true);
+		realm.setFailureFactor(3);
+
+		KeycloakConfigurator.applyBruteForceSettings(realm, new PropertyGroup(Json.createObjectBuilder().build()));
+
+		assertTrue(realm.isBruteForceProtected());
+		assertEquals(3, realm.getFailureFactor());
+		assertNull(realm.isPermanentLockout());
+		assertNull(realm.getWaitIncrementSeconds());
+		assertNull(realm.getMaxFailureWaitSeconds());
+		assertNull(realm.getMaxDeltaTimeSeconds());
+	}
+
+	@Test
 	public void testOptionalClientScopeNoLongerConfiguredIsRemovedAsOptional() throws Exception {
 		ClientsResource clients = mock(ClientsResource.class);
 		ClientResource clientResource = mock(ClientResource.class);
