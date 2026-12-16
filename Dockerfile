@@ -5,7 +5,7 @@
 # ----------------------------------------------------------------------------
 
 # Build stage
-FROM maven:3-openjdk-18-slim AS build
+FROM maven:3.9-eclipse-temurin-17 AS build
 COPY pom.xml ./
 COPY keycloak-config ./keycloak-config
 COPY keycloak-extensions ./keycloak-extensions
@@ -14,7 +14,7 @@ RUN mvn -B clean package -DskipTests
 
 
 # Package stage
-FROM quay.io/keycloak/keycloak:25.0.5
+FROM quay.io/keycloak/keycloak:26.8.3
 
 # This can be overridden, but without this I've found the db vendor-detection in Keycloak to be brittle
 ENV KC_HEALTH_ENABLED=true

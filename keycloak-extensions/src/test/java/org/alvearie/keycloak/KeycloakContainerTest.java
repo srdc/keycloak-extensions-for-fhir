@@ -60,7 +60,7 @@ public class KeycloakContainerTest {
 	// per the testcontainers doc, the contain should be started in a static block before JUnit starts up
 	private static KeycloakContainer keycloak;
 	static {
-		keycloak = new KeycloakContainer("quay.io/keycloak/keycloak:25.0.5").withProviderClassesFrom("target/classes")
+		keycloak = new KeycloakContainer("quay.io/keycloak/keycloak:26.8.3").withProviderClassesFrom("target/classes")
 				.withFileSystemBind("target/dependency", "/opt/keycloak/providers/");
 		keycloak.withEnv("DB_VENDOR", "H2");
 		// Uncomment this to keep the container running after the tests complete

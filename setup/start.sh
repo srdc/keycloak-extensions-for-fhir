@@ -3,7 +3,7 @@
 # start.sh - Start a Keycloak container from the alvearie/smart-keycloak image
 set -euo pipefail
 
-KC_IMAGE="${KC_IMAGE:-alvearie/smart-keycloak:25.0.5}"
+KC_IMAGE="${KC_IMAGE:-alvearie/smart-keycloak:26.8.3}"
 KC_CONTAINER="smart-kc-test"
 NETWORK="smart-kc-net"
 

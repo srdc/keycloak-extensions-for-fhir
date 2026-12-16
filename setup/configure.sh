@@ -3,7 +3,7 @@
 # configure.sh - Provision a SMART on FHIR realm on a running Keycloak
 set -euo pipefail
 
-KC_CONFIG_IMAGE="${KC_CONFIG_IMAGE:-alvearie/smart-keycloak-config:25.0.5}"
+KC_CONFIG_IMAGE="${KC_CONFIG_IMAGE:-alvearie/smart-keycloak-config:26.8.3}"
 KC_CONFIG_CONTAINER="smart-kc-config-test"
 KC_CONTAINER="smart-kc-test"
 NETWORK="smart-kc-net"

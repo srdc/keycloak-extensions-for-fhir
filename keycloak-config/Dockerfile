@@ -9,7 +9,7 @@
 #   > docker build . -f keycloak-config/Dockerfile
 
 # Build stage
-FROM maven:3-openjdk-18-slim AS build
+FROM maven:3.9-eclipse-temurin-17 AS build
 COPY pom.xml ./
 COPY keycloak-config ./keycloak-config
 

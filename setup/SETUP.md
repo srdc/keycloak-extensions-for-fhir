@@ -18,7 +18,7 @@ There are two separate build scripts per each section of the project.
 ./setup/build-keycloak.sh
 ```
 
-Produces **alvearie/smart-keycloak:25.0.5** — Keycloak 25 with the custom SMART authenticators and protocol mappers installed as a provider JAR.
+Produces **alvearie/smart-keycloak:26.8.3** — Keycloak 26 with the custom SMART authenticators and protocol mappers installed as a provider JAR.
 
 **Build the config tool image** (needed when configuration files or the source code changes):
 
@@ -26,7 +26,7 @@ Produces **alvearie/smart-keycloak:25.0.5** — Keycloak 25 with the custom SMAR
 ./setup/build-config.sh
 ```
 
-Produces **alvearie/smart-keycloak-config:25.0.5** — a standalone CLI that provisions a Keycloak realm with all SMART on FHIR scopes, mappers, flows, and test users.
+Produces **alvearie/smart-keycloak-config:26.8.3** — a standalone CLI that provisions a Keycloak realm with all SMART on FHIR scopes, mappers, flows, and test users.
 
 The if a configuration change is made only, the original building task for Smart Keycloak can be skipped as this script takes less time than re-building the entire pipeline.
 

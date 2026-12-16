@@ -204,7 +204,7 @@ public class PatientSelectionForm implements Authenticator {
         // Checking of the requested audience should be performed in a previous step by the AudienceValidator
         TokenManager tokenManager = new TokenManager();
         AccessToken accessToken = tokenManager.createClientAccessToken(session, context.getRealm(), authSession.getClient(),
-                context.getUser(), userSession, clientSessionCtx);
+                context.getUser(), userSession, clientSessionCtx, clientSessionCtx.isOfflineTokenRequested());
 
         // Explicitly override the scope string with what we need (less brittle than depending on this to exist as a client scope)
         accessToken.setScope(SMART_SCOPE_PATIENT_READ);
